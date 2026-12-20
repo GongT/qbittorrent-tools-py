@@ -1,9 +1,8 @@
-import pprint
-from typing import Any, TypedDict
+from typing import Any
 
 import bencode2
 
-from qbtools.func import binary, binary_auto, debug
+from qbtools.func import binary, binary_auto
 
 
 class FileInfo(binary_auto.AutomanticDictReader):
@@ -26,20 +25,20 @@ class TorrentInfo(binary_auto.AutomanticDictReader):
 
     # ... 其他字段
 
-#     def getFileInfo(self) -> list[FileInfo]:
-#         if hasattr(self, "files"):
-#             result: list[FileInfo] = []
-#             for ele in self.files:
-#                 p: list[str] = ele.get("path", [])
-#                 path = filter_path_parts(getattr(self, "name", ""), *p)
-#                 length = ele.get("length", 0)
-#                 result.append(FileInfo(path=path, length=length))
-#             return result
-#         elif hasattr(self, "name") and hasattr(self, "length"):
-#             path = filter_path_parts(self.name)
-#             if path:
-#                 return [FileInfo(path=path, length=self.length)]
-#         return []
+    #     def getFileInfo(self) -> list[FileInfo]:
+    #         if hasattr(self, "files"):
+    #             result: list[FileInfo] = []
+    #             for ele in self.files:
+    #                 p: list[str] = ele.get("path", [])
+    #                 path = filter_path_parts(getattr(self, "name", ""), *p)
+    #                 length = ele.get("length", 0)
+    #                 result.append(FileInfo(path=path, length=length))
+    #             return result
+    #         elif hasattr(self, "name") and hasattr(self, "length"):
+    #             path = filter_path_parts(self.name)
+    #             if path:
+    #                 return [FileInfo(path=path, length=self.length)]
+    #         return []
 
     def getFileNames(self) -> list[str]:
         if hasattr(self, "files"):
@@ -192,6 +191,8 @@ class TorrentEntry:
     def __init__(self, row: dict[str, Any]):
         encoding = row.get("encoding", "")
         for k, v in row.items():
+            if v is None:
+                continue
             if k == "libtorrent_resume_data":
                 v = bencode2.bdecode(v)
                 v = binary_auto.MakeDictReader(v, "resume", encoding)

@@ -2,7 +2,7 @@ import pathlib
 
 
 # 将路径转换为绝对路径并解析，如果 exists 为 True，则确保路径存在，否则确保路径不存在
-def _make_path(p: str | pathlib.Path, exists: bool) -> pathlib.Path:
+def make_path(p: str | pathlib.Path, exists: bool) -> pathlib.Path:
     path = pathlib.Path(p)
     if not path.is_absolute():
         raise ValueError(f"路径必须是绝对路径: {path}")
@@ -26,8 +26,8 @@ class HardlinkRenamer:
         self.all_ok = False
 
     def pending(self, original: str | pathlib.Path, new: str | pathlib.Path):
-        original = _make_path(original, True)
-        new = _make_path(new, False)
+        original = make_path(original, True)
+        new = make_path(new, False)
         if original == new:
             return
 
@@ -64,8 +64,8 @@ class FolderMover:
 
     def __init__(self, original: str | pathlib.Path, new: str | pathlib.Path):
         self.tool = HardlinkRenamer()
-        self.original = _make_path(original, True)
-        self.new = _make_path(new, False)
+        self.original = make_path(original, True)
+        self.new = make_path(new, False)
 
         # 目标不能在来源里，反过来可以（拆除外层文件夹时）
         if self.new.is_relative_to(self.original):

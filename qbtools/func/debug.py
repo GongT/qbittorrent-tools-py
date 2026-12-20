@@ -1,5 +1,10 @@
 from typing_extensions import Any
 
+MAX_LIST_ELEMENT = 5
+
+
+def _sorted_dict(d: dict[str, Any]) -> list[tuple[str, Any]]:
+    return sorted(d.items(), key=lambda item: item[0])
 
 def type_part(key: str, value: Any, must_details: list[str] = []) -> str:
     r = ""
@@ -7,14 +12,14 @@ def type_part(key: str, value: Any, must_details: list[str] = []) -> str:
         if value:
             r = f"{color(f"dict[{len(value)}]",'38;5;5')}{color('(', '2')}"
             idx = 0
-            for k, v in value.items():
+            for k, v in _sorted_dict(value):
+                if idx >= MAX_LIST_ELEMENT and k not in must_details:
+                    break
                 k = str(k)
                 idx += 1
                 ch = type_part(key + "." + k, v, must_details).replace("\n", "\n  ")
                 r += f"\n    {k}: {ch}"
-                if idx > 5 and k not in must_details:
-                    break
-            r += color(f"\n  ) * {len(value)} items", "2")
+            r += color(f"\n  ) * {len(value)} keys", "2")
         else:
             r = color(f"empty dict", "2")
     elif type(value) is list:
@@ -22,10 +27,10 @@ def type_part(key: str, value: Any, must_details: list[str] = []) -> str:
             t = type(value[0]).__name__
             r = f"{color(t, '38;5;5')}{color(f'[', '2')}{color(str(len(value)), '38;5;11')}{color(f'](', '2')}"
             for i, v in enumerate(value):
+                if i >= MAX_LIST_ELEMENT and key not in must_details:
+                    break
                 ch = type_part(key + f"[{i}]", v, must_details).replace("\n", "\n  ")
                 r += f"\n    {color(f'[{i}]', '2')}: {ch}"
-                if i > 5 and key not in must_details:
-                    break
             r += color(f"\n  ) * {len(value)} items", "2")
         else:
             r = color(f"empty list", "2")
@@ -47,7 +52,7 @@ def debug_object(obj: Any, name: str = "", must_details: list[str] = []) -> str:
 
     def dump_dict(d: dict[str, Any]) -> str:
         r = ""
-        for k, v in d.items():
+        for k, v in _sorted_dict(d):
             if k.startswith("_"):
                 continue
             r += f"  {color(k, '2;38;5;2')}: {type_part(k ,v, must_details)}\n"

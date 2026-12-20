@@ -1,8 +1,7 @@
 import abc
-import collections.abc
-import sys
 from typing import Any, override
 
+import bencode2
 from typing_extensions import final, get_origin, overload, override
 
 from qbtools.func.binary_internal import *
@@ -179,12 +178,14 @@ def validate_type(value: Any, throw: bool = False) -> bool:
 # EncodedDictReader 读取bencode2 返回的字典，处理编码转换
 @final
 class EncodedDictReader(base[dict[str, BencodeType]]):
+    _restore_key: dict[str, str]
+
     def __init__(
         self,
         data: dict[bytes, BencodeType],
         parent: base[Any] | None | str = None,
     ):
-        self._data = to_dict(data)
+        self._data, self._restore_key = to_dict(data)
 
         base.__init__(self, parent=parent)
 
@@ -209,6 +210,14 @@ class EncodedDictReader(base[dict[str, BencodeType]]):
                 r.append(k)
         return r
 
+    def encode(self) -> bytes:
+        data = {}
+        for k, v in self._data.items():
+            if k in self._restore_key:
+                k = self._restore_key[k]
+            data[k.encode("utf-8")] = v
+        return bencode2.bencode(data)
+
 
 # EncodedListReader 读取bencode2 返回的列表，处理编码转换
 @final
@@ -228,7 +237,9 @@ class EncodedListReader[T = BencodeType](base[list[T]]):
         for index, value in enumerate(self._data):
             if issubclass(typ, binary_auto.AutomanticDictReader):
                 if not isinstance(value, dict):
-                    raise TypeError(f"使用 {typ.__name__} 读取时，列表元素必须是字典，实际类型为 {typ(value).__name__}")
+                    raise TypeError(
+                        f"使用 {typ.__name__} 读取时，列表元素必须是字典，实际类型为 {typ(value).__name__}"
+                    )
                 r.append(typ(EncodedDictReader(value, self)))
             else:
                 # hint = get_origin(typ) or typ

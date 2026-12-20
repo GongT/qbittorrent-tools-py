@@ -24,7 +24,7 @@ class Database:
         return self.con.cursor()
 
     def select(
-        self, fields: list[str] = ["*"], where: dict[str, str] = {}
+        self, fields: list[str] = ["*"], where: dict[str, Any] = {}
     ) -> Iterator[type.TorrentEntry]:
         query = f"SELECT {', '.join(fields)} FROM torrents"
         params = tuple(where.values())
@@ -36,11 +36,32 @@ class Database:
         cur.row_factory = make_entry_instance
         return cur
 
+    def select_raw(
+        self, fields: list[str] = ["*"], where: dict[str, Any] = {}
+    ) -> sqlite3.Cursor:
+        query = f"SELECT {', '.join(fields)} FROM torrents"
+        params = tuple(where.values())
+        if where:
+            query += " WHERE " + " AND ".join(f"{k}=?" for k in where.keys())
+        cur = self.con.cursor()
+        cur.execute(query, params)
+
+        return cur
+
     def __enter__(self):
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.close()
+
+    def update(self, id: int, update: dict[str, Any]):
+        if not update:
+            return
+        set_clause = ", ".join(f"{k}=?" for k in update.keys())
+        params = tuple(update.values()) + (id,)
+        query = f"UPDATE torrents SET {set_clause} WHERE id=?"
+        # print("query:", query, "params:", params)
+        self.con.execute(query, params)
 
 
 def make_entry_instance(cursor: sqlite3.Cursor, row: tuple[Any]) -> type.TorrentEntry:

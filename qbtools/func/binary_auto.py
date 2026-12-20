@@ -1,5 +1,5 @@
 from pprint import pprint
-from typing import Any, get_origin
+from typing import Any, get_origin, override
 
 from typing_extensions import get_type_hints
 
@@ -45,8 +45,18 @@ class AutomanticDictReader:
                 raise TypeError(f"类型标注错误: 不支持 {expected_type} 类型")
         return value
 
+    @override
+    def __setattr__(self, name: str, value: Any, /) -> None:
+        if name.startswith("_"):
+            super().__setattr__(name, value)
+        else:
+            self._object.update(name, value)
+
     def __repr__(self) -> str:
         return qbtools.func.debug.debug_object(self._object, type(self).__name__)
+
+    def encode(self) -> bytes:
+        return self._object.encode()
 
 
 def MakeDictReader(dict: dict[bytes, Any], root: str, encoding: str):

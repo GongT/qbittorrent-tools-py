@@ -1,12 +1,16 @@
 from typing import Any
 
 
-def to_dict(d: dict[bytes, Any]) -> dict[str, Any]:
-    r = {}
+def to_dict(d: dict[bytes, Any]):
+    r: dict[str, Any] = {}
+    rename: dict[str, str] = {}
     for k, v in d.items():
-        k = must_utf8(k).replace("-", "_").replace(" ", "_")
+        ok = must_utf8(k)
+        k = ok.replace("-", "_").replace(" ", "_")
+        if k != ok:
+            rename[k] = ok
         r[k] = v
-    return r
+    return r, rename
 
 
 def must_utf8(b: bytes) -> str:
@@ -37,8 +41,10 @@ def try_decode(b: bytes, error: str = "") -> str:
         # traceback.print_stack()
         return str(b)
 
+
 def key_name(key: str | int) -> str:
     return f"数组下标 {key}" if isinstance(key, int) else f"对象元素 {key}"
 
+
 def key_repr(key: str | int) -> str:
-    return f"[{key}]" if isinstance(key, int) else f'.{key}'
+    return f"[{key}]" if isinstance(key, int) else f".{key}"
