@@ -1,0 +1,23 @@
+[project]
+name = "qbtools"
+version = "0.1.0"
+description = ""
+authors = [{ name = "GongT", email = "admin@gongt.me" }]
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = ["bencode2 (>=0.3.38,<0.4.0)"]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pyright]
+reportUnusedCallResult = "none"
+reportAny = "none"
+reportExplicitAny = "none"
+reportUninitializedInstanceVariable = "none"
+
+[dependency-groups]
+dev = ["debugpy (>=1.8.23,<2.0.0)"]

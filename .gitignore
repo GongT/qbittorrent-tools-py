@@ -1,0 +1,9 @@
+.vscode/local-history
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+repl/list.py
+*.db
+poetry.lock
