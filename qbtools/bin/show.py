@@ -1,6 +1,7 @@
 import argparse
 
-from qbtools.func import database, debug
+from qbtools.func import database
+from qbtools.tools import debug
 
 parser = argparse.ArgumentParser(
     prog="qbtools.bin.show",

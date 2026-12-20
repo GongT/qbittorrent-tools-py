@@ -1,11 +1,11 @@
-from pprint import pprint
 from typing import Any, get_origin, override
 
 from typing_extensions import get_type_hints
 
-import qbtools.func.binary
-import qbtools.func.debug
-from qbtools.func.binary import EncodedDictReader, EncodedListReader
+import qbtools.binary
+from qbtools.tools import debug
+
+from .binary import EncodedDictReader, EncodedListReader
 
 
 class AutomanticDictReader:
@@ -20,7 +20,7 @@ class AutomanticDictReader:
     def __getattr__(self, key: str):
         if key not in self._hints:
             raise AttributeError(
-                f"{self._object.path()}{qbtools.func.binary.key_repr(key)} 不存在"
+                f"{self._object.path()}{qbtools.binary.key_repr(key)} 不存在"
             )
         expected_type = self._hints[key]
         hint = get_origin(expected_type) or expected_type
@@ -53,7 +53,7 @@ class AutomanticDictReader:
             self._object.update(name, value)
 
     def __repr__(self) -> str:
-        return qbtools.func.debug.debug_object(self._object, type(self).__name__)
+        return debug.debug_object(self._object, type(self).__name__)
 
     def encode(self) -> bytes:
         return self._object.encode()

@@ -2,10 +2,11 @@ import abc
 from typing import Any, override
 
 import bencode2
-from typing_extensions import final, get_origin, overload, override
+from typing_extensions import final, override
 
-from qbtools.func.binary_internal import *
-from qbtools.func.debug import debug_object
+from qbtools.tools import debug
+
+from .binary_internal import *
 
 # bencode2 返回的字典键是 bytes 类型，需要解码为 str
 #
@@ -41,7 +42,7 @@ class base[T](abc.ABC):
         title = getattr(self, "title", None)
         if title is None:
             title = type(self).__name__ + ":" + self.path()
-        return debug_object(self._data, title)
+        return debug.debug_object(self._data, title)
 
     def dump(self) -> str:
         return self.__repr__()

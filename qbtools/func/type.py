@@ -2,7 +2,8 @@ from typing import Any
 
 import bencode2
 
-from qbtools.func import binary, binary_auto
+from qbtools.binary import binary, binary_auto
+from qbtools.tools import debug
 
 
 class FileInfo(binary_auto.AutomanticDictReader):
@@ -209,7 +210,7 @@ class TorrentEntry:
             setattr(self, k, v)
 
     def dump(self) -> str:
-        return binary.debug_object(self.__dict__, "TorrentEntry")
+        return debug.debug_object(self.__dict__, "TorrentEntry")
 
 
 def filter_path_parts(*parts: str) -> str:
